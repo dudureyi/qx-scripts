@@ -1,1 +1,19 @@
-Ly8g5LiK5rG95aSn5LyX6Ieq5Yqo562+5Yiw77yI5ZyIWO+8iQovLyDnlKjms5XvvJrlhYjlvIDmipPljIXmiYvliqjnrb7kuIDmrKHvvIzohJrmnKzkvJrlrZjkuIvor7fmsYLlpLTvvJvkuYvlkI7lrprml7boh6rliqjnrb4KY29uc3QgS0VZID0gInNhaWNfdndfc2lnbiI7CmlmICh0eXBlb2YgJHJlcXVlc3QgIT09ICJ1bmRlZmluZWQiKSB7CiAgY29uc3QgZGF0YSA9IHsgdXJsOiAkcmVxdWVzdC51cmwsIGhlYWRlcnM6ICRyZXF1ZXN0LmhlYWRlcnMsIGJvZHk6ICRyZXF1ZXN0LmJvZHkgfHwgIiIgfTsKICAkcGVyc2lzdGVudFN0b3JlLndyaXRlKEpTT04uc3RyaW5naWZ5KGRhdGEpLCBLRVkpOwogICRub3RpZnkoIuS4iuaxveWkp+S8lyIsICLnrb7liLDor7fmsYLlt7Lkv53lrZgiLCAi5Lul5ZCO6Ieq5Yqo562+Iik7CiAgJGRvbmUoe30pOwp9IGVsc2UgewogIGNvbnN0IHJhdyA9ICRwZXJzaXN0ZW50U3RvcmUucmVhZChLRVkpOwogIGlmICghcmF3KSB7ICRub3RpZnkoIuS4iuaxveWkp+S8l+etvuWIsCIsICLov5jmsqHkv53lrZjor7fmsYIiLCAi5YWI5byA5oqT5YyF5omL5Yqo562+5LiA5qyhIik7ICRkb25lKCk7IH0KICBlbHNlIHsKICAgIGNvbnN0IGQgPSBKU09OLnBhcnNlKHJhdyk7CiAgICAkdGFzay5mZXRjaCh7IHVybDogZC51cmwsIG1ldGhvZDogIlBPU1QiLCBoZWFkZXJzOiBkLmhlYWRlcnMsIGJvZHk6IGQuYm9keSB9KS50aGVuKHIgPT4gewogICAgICAkbm90aWZ5KCLkuIrmsb3lpKfkvJfnrb7liLAiLCAi54q25oCBICIgKyByLnN0YXR1c0NvZGUsIChyLmJvZHkgfHwgIiIpLnNsaWNlKDAsIDEyMCkpOwogICAgICAkZG9uZSgpOwogICAgfSwgZSA9PiB7ICRub3RpZnkoIuS4iuaxveWkp+S8l+etvuWIsOWksei0pSIsICIiLCBTdHJpbmcoZSkpOyAkZG9uZSgpOyB9KTsKICB9Cn0K
+// 上汽大众自动签到（圈X）
+// 用法：先开抓包手动签一次，脚本会存下请求头；之后定时自动签
+const KEY = "saic_vw_sign";
+if (typeof $request !== "undefined") {
+  const data = { url: $request.url, headers: $request.headers, body: $request.body || "" };
+  $persistentStore.write(JSON.stringify(data), KEY);
+  $notify("上汽大众", "签到请求已保存", "以后自动签");
+  $done({});
+} else {
+  const raw = $persistentStore.read(KEY);
+  if (!raw) { $notify("上汽大众签到", "还没保存请求", "先开抓包手动签一次"); $done(); }
+  else {
+    const d = JSON.parse(raw);
+    $task.fetch({ url: d.url, method: "POST", headers: d.headers, body: d.body }).then(r => {
+      $notify("上汽大众签到", "状态 " + r.statusCode, (r.body || "").slice(0, 120));
+      $done();
+    }, e => { $notify("上汽大众签到失败", "", String(e)); $done(); });
+  }
+}
